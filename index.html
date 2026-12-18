@@ -244,6 +244,7 @@ function stamp(W,H){
   ctx.shadowColor='rgba(255,120,20,.9)';ctx.shadowBlur=W*.018;ctx.fillStyle='#ff9b2f';
   ctx.fillText(t,W*.93,H*.93);ctx.shadowBlur=0;
 }
+const REC0=Date.now();
 function osd(W,H){
   const D=st.date,M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   const u=W/100,F=n=>`${Math.round(u*n)}px 'DotGothic16',monospace`;
@@ -252,7 +253,7 @@ function osd(W,H){
   const L=u*6,T=H*.07,B=H-u*6,R=W-u*6;
   // 왼쪽 위: 녹화 표시 + 시간
   ctx.fillStyle='#ff4436';ctx.beginPath();ctx.arc(L+u*1.3,T-u*1.6,u*1.3,0,7);ctx.fill();
-  tx('REC',L+u*3.6,T,'left');tx('00:00:12',L,T+u*6,'left',4.2);
+  tx('REC',L+u*3.6,T,'left');{const e=Math.floor((Date.now()-REC0)/1000);tx(`${pad(Math.floor(e/3600))}:${pad(Math.floor(e/60)%60)}:${pad(e%60)}`,L,T+u*6,'left',4.2)}
   // 오른쪽 위: 배터리 + 화질 표시
   ctx.strokeStyle='#fff';ctx.lineWidth=u*.45;const bw=u*8,bh=u*3.6,bx=R-bw-u*1,by=T-bh;
   ctx.strokeRect(bx,by,bw,bh);ctx.fillStyle='#fff';ctx.fillRect(bx+bw,by+bh*.3,u*.9,bh*.4);
@@ -263,7 +264,7 @@ function osd(W,H){
   const zw=u*18,zx=R-zw-u*3,zy=B-u*1.2;tx('W',zx-u*2,zy+u*1.4,'right',3.8);tx('T',zx+zw+u*2,zy+u*1.4,'left',3.8);
   ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(zx,zy-u*.3,zw,u*.6);ctx.fillStyle='#fff';ctx.fillRect(zx,zy-u*.3,zw*.28,u*.6);ctx.fillRect(zx+zw*.28-u*.4,zy-u*1.5,u*.8,u*3);
   // 왼쪽 아래: 날짜·시간
-  if(st.stamp){tx(`${M[D.getMonth()]} ${pad(D.getDate())} ${D.getFullYear()}`,L,B,'left',4.4);tx('PM 11:42',L,B-u*5.6,'left',4.4)}
+  if(st.stamp){tx(`${M[D.getMonth()]} ${pad(D.getDate())} ${D.getFullYear()}`,L,B,'left',4.4);{const n=new Date(),hh=n.getHours();tx(`${hh<12?'AM':'PM'} ${hh%12||12}:${pad(n.getMinutes())}`,L,B-u*5.6,'left',4.4)}}
   ctx.shadowBlur=0;
 }
 function cover(src,x,y,w,h){const s=Math.max(w/src.width,h/src.height),sw=w/s,sh=h/s;ctx.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,x,y,w,h)}
