@@ -415,11 +415,11 @@ $('cRatio').onclick=()=>{st.ratio=st.ratio==='3:4'?'1:1':'3:4';$('cRatio').textC
 function dTxt(){const D=st.date;$('dTxt').textContent=`'${pad(D.getFullYear()%100)} ${D.getMonth()+1} ${pad(D.getDate())}`;$('dIn').value=`${D.getFullYear()}-${pad(D.getMonth()+1)}-${pad(D.getDate())}`}
 $('dIn').onchange=e=>{const v=e.target.value;if(!v){st.stamp=false;$('cDate').classList.add('off');$('cStamp').classList.add('off');render();return}const [y,m,d]=v.split('-').map(Number);st.date=new Date(y,m-1,d);st.stamp=true;$('cDate').classList.remove('off');$('cStamp').classList.remove('off');dTxt();render()};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const doShot=async()=>{const id=CAMS[st.cam].id;if(id==='toy')st.leak=newLeak();st.vs=Math.random()*6;
+const doShot=async()=>{const id=CAMS[st.cam].id;
   const fl=live&&st.flash&&['digi','disp','inst'].includes(id);let torch=false;
   if(fl&&facing==='user'){$('sflash').classList.add('on');await wait(260)}
   else if(fl&&torchOK){try{await track().applyConstraints({advanced:[{torch:true}]});torch=true;await wait(380)}catch(e){}}
-  busy=true;TORCHED=torch;render(true);TORCHED=false;
+  busy=true;TORCHED=torch;render(true);st.leak=newLeak();st.vs=Math.random()*6;TORCHED=false;
   if(torch){track().applyConstraints({advanced:[{torch:false}]}).catch(()=>{})}
   setTimeout(()=>$('sflash').classList.remove('on'),120);
   if(!(fl&&facing==='user')){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
