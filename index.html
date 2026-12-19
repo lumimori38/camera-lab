@@ -335,7 +335,7 @@ function frame(){
 let ROT=0;
 function fit(){const w=$('vfw'),sw=ROT?w.clientHeight:w.clientWidth,sh=ROT?w.clientWidth:w.clientHeight,k=Math.min(sw/vf.width,sh/vf.height),vb=$('vb');vb.style.width=vf.width*k+'px';vb.style.height=vf.height*k+'px';if(ROT){vb.style.position='absolute';vb.style.left='50%';vb.style.top='50%';vb.style.margin='0';vb.style.transform=`translate(-50%,-50%) rotate(${ROT}deg)`}else{vb.style.position='';vb.style.left='';vb.style.top='';vb.style.margin='';vb.style.transform=''}}
 let GAM=null,BET=null,LAND=0;addEventListener('deviceorientation',e=>{if(e.gamma==null)return;GAM=e.gamma;BET=e.beta;if(Math.abs(GAM)>60&&Math.abs(BET)<35)LAND=GAM<0?-1:1;else if(Math.abs(BET)>50)LAND=0});
-function devRot(){if(!live||!LAND||innerWidth>innerHeight)return 0;let a=LAND<0?90:-90;if(facing==='user')a=-a;return a}
+function devRot(){if(!live||!LAND||innerWidth>innerHeight)return 0;return LAND<0?-90:90}
 function rotSrc(src,a){const c=document.createElement('canvas');c.width=src.height;c.height=src.width;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(a*Math.PI/180);g.drawImage(src,-src.width/2,-src.height/2);return c}
 new ResizeObserver(fit).observe($('vfw'));
 
