@@ -1,0 +1,16 @@
+{
+  "name": "Camera Lab",
+  "short_name": "Camera Lab",
+  "description": "원하는 카메라로, 원하는 순간을",
+  "start_url": "/camera-lab/",
+  "scope": "/camera-lab/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0e10",
+  "theme_color": "#0e0e10",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
