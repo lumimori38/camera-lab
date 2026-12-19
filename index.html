@@ -159,7 +159,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   #ios b{color:#ffd84a}
   #keep{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
   #keep.on{display:flex}
-  #keep img{max-width:100%;max-height:75%}
+  #keep,#keep *{-webkit-user-select:none;user-select:none}#keep img{max-width:100%;max-height:75%;-webkit-touch-callout:default}
   #keep p{color:#ddd;font-size:14px;margin:14px 0}
   #keep button{height:44px;padding:0 26px;border-radius:12px;border:1px solid #444;color:#fff;font-weight:700}
   </style>
@@ -439,7 +439,9 @@ const SHARE_URL='https://lumiarcade.app/camera-lab/',SHARE_TXT=`[Camera Lab] 원
 const flip=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1500)};
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 $('bSave').onclick=()=>{const b=$('bSave');const ua=navigator.userAgent,inApp=/iPhone|iPad|Instagram|FBAN|Twitter|KAKAOTALK/i.test(ua)||window.self!==window.top;
-  if(inApp){$('keep').classList.add('on')}else{const a=document.createElement('a');a.href=$('shot').src;a.download=shotName();a.click()}flip(b,'저장했어요!')};
+  const mob=/iPhone|iPad|Android/i.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua));let f=null;try{if(shotBlob)f=new File([shotBlob],shotName(),{type:shotType()})}catch(e){}
+  if(mob&&f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e&&e.name!=='AbortError')$('keep').classList.add('on')});return}
+  if(inApp||mob){$('keep').classList.add('on')}else{const a=document.createElement('a');a.href=$('shot').src;a.download=shotName();a.click();flip(b,'저장했어요!')}};
 $('kClose').onclick=()=>$('keep').classList.remove('on');
 $('bAgain').onclick=()=>{$('res').classList.remove('on');$('sheet').classList.remove('on');};
 $('bShare').onclick=()=>$('sheet').classList.add('on');
