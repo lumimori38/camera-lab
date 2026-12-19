@@ -45,15 +45,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #app{flex:1;min-height:0;display:flex;flex-direction:column;background:#000;color:#fff;overflow:hidden}
 .vfw{flex:1;min-height:0;position:relative;overflow:hidden;background:#000}
 #vf{display:block;width:100%;height:100%}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#flash.go{animation:fl .45s ease-out}
+#flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#flash.go{animation:fl .22s ease-out}
 #cnt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:800 96px 'Noto Sans KR',sans-serif;color:#fff;text-shadow:0 0 1px #000}
 #cnt.on{display:flex}
 #zb{position:absolute;left:50%;bottom:10px;line-height:30px;transform:translateX(-50%);min-width:44px;height:30px;padding:0 10px;border-radius:15px;background:rgba(0,0,0,.5);color:#ffd84a;font-size:12px;font-weight:800}
 #sflash{position:fixed;inset:0;background:#fff;z-index:20;display:none}
 #sflash.on{display:block}
 .vfw{touch-action:none}
-@keyframes fl{0%{opacity:1}100%{opacity:0}}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
 .top{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px}
 .vb{position:relative;margin:0 auto;line-height:0}
 .ib{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
@@ -402,7 +402,7 @@ const doShot=async()=>{const id=CAMS[st.cam].id;if(id==='toy')st.leak=newLeak();
   busy=true;render(true);
   if(torch){track().applyConstraints({advanced:[{torch:false}]}).catch(()=>{})}
   setTimeout(()=>$('sflash').classList.remove('on'),120);
-  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  if(!(fl&&facing==='user')){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
   showRes();busy=false;render(false)};
 $('shut').onclick=()=>{if($('cTimer').classList.contains('off'))return doShot();let n=3;const c=$('cnt');c.textContent=n;c.classList.add('on');const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);c.classList.remove('on');doShot()}else c.textContent=n},1000)};
 
