@@ -294,7 +294,7 @@ function cover(src,x,y,w,h){const c=crop(src,w,h);ctx.drawImage(src,c[0],c[1],c[
 
 let FON=false,TORCHED=false;
 function render(hq){FON=st.flash&&!!hq&&!TORCHED;
-  const cam=CAMS[st.cam].id,src=liveSrc()||st.src||SCENE,ins=cam==='inst',sc=hq?2:(live?.5:1);
+  let src=liveSrc()||st.src||SCENE;const cam=CAMS[st.cam].id,ins=cam==='inst',sc=hq?2:(live?.5:1);
   const a=ins?0:devRot();if(a)src=rotSrc(src,a);ROT=-a;const land=!ins&&src.width>src.height*1.05;
   const sq=st.ratio==='1:1',W=Math.round((ins?460:(land&&!sq?800:600))*sc),H=Math.round((ins?(sq?460:617):(sq?600:(land?600:800)))*sc);vf.width=W;vf.height=H;$('cRatio').textContent=sq?'1:1':(land?'4:3':'3:4');
   if(cam==='cam'||ins){const k=cam==='cam'?1.8:1;const s=document.createElement('canvas');s.width=W/k;s.height=H/k;const sg=s.getContext('2d');const cr=crop(src,s.width,s.height);sg.drawImage(src,cr[0],cr[1],cr[2],cr[3],0,0,s.width,s.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,W,H)}
@@ -334,6 +334,9 @@ new ResizeObserver(fit).observe($('vfw'));
 
 
 let live=false,stream=null,facing='environment',lastT=0,busy=false;const video=document.createElement('video');video.playsInline=true;video.muted=true;video.setAttribute('playsinline','');
+video.setAttribute('muted','');video.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(video);
+const kick=()=>{if(live&&video.paused)video.play().catch(()=>{})};video.addEventListener('pause',kick);addEventListener('resize',()=>{kick();fit()});addEventListener('orientationchange',()=>setTimeout(()=>{kick();fit()},300));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 const vcan=document.createElement('canvas'),vctx=vcan.getContext('2d');
 function liveSrc(){if(!live||video.readyState<2)return null;const w=video.videoWidth,h=video.videoHeight;if(!w)return null;if(vcan.width!==w){vcan.width=w;vcan.height=h}
   vctx.setTransform(facing==='user'?-1:1,0,0,1,facing==='user'?w:0,0);vctx.drawImage(video,0,0,w,h);vctx.setTransform(1,0,0,1,0,0);return vcan}
@@ -345,7 +348,10 @@ async function startCam(){try{if(stream)stream.getTracks().forEach(t=>t.stop());
   video.srcObject=stream;await video.play();live=true;st.src=null;
   try{const c=track().getCapabilities?track().getCapabilities():{};hwZ=c.zoom&&c.zoom.max>c.zoom.min?{min:c.zoom.min,max:c.zoom.max}:null;torchOK=!!c.torch}catch(e){hwZ=null;torchOK=false}
   setZoom(1);return true}catch(e){live=false;return false}}
-function loop(t){requestAnimationFrame(loop);if(!live||busy||$('res').classList.contains('on')||$('start').style.display!=='none')return;if(t-lastT<80)return;lastT=t;render(false)}
+function loop(t){requestAnimationFrame(loop);if(!live||busy||$('res').classList.contains('on')||$('start').style.display!=='none')return;if(t-lastT<80)return;lastT=t;
+  const tr=track();if(tr&&tr.readyState==='ended'&&!restarting){restarting=true;startCam().finally(()=>restarting=false);return}
+  try{render(false)}catch(e){}}
+let restarting=false;
 requestAnimationFrame(loop);
 
 let ORD=CAMS.map((c,i)=>i);try{const o=JSON.parse(localStorage.getItem('camtool-order')||'null');if(Array.isArray(o)&&o.length===CAMS.length&&o.every(i=>CAMS[i]))ORD=o}catch(e){}
