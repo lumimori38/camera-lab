@@ -397,7 +397,7 @@ strip.addEventListener('contextmenu',e=>e.preventDefault());
 $('zb').onclick=()=>{const n=[1,2,3].find(v=>v>st.zoom+.05);setZoom(n||1)};
 {let d0=0,z0=1,p1=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);const vw=$('vfw');
  vw.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=st.zoom;p1=null}else if(e.touches.length===1)p1={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
- vw.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();setZoom(z0*dist(e.touches)/d0)}else if(e.touches.length===1&&p1&&dz()>1.001){e.preventDefault();const t=e.touches[0],bw=$('vb').clientWidth||1,k=LC.sw/bw;if(LC.mx>0)st.px-=(t.clientX-p1.x)*k/LC.mx;if(LC.my>0)st.py-=(t.clientY-p1.y)*k/LC.my;p1={x:t.clientX,y:t.clientY};if(!live)render(false)}},{passive:false});
+ vw.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();setZoom(z0*dist(e.touches)/d0)}else if(e.touches.length===1&&p1&&(dz()>1.001||(!live&&st.src))&&(LC.mx>.5||LC.my>.5)){e.preventDefault();const t=e.touches[0],bw=$('vb').clientWidth||1,k=LC.sw/bw;if(LC.mx>0)st.px-=(t.clientX-p1.x)*k/LC.mx;if(LC.my>0)st.py-=(t.clientY-p1.y)*k/LC.my;p1={x:t.clientX,y:t.clientY};if(!live)render(false)}},{passive:false});
  vw.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;if(e.touches.length===1)p1={x:e.touches[0].clientX,y:e.touches[0].clientY};if(!e.touches.length)p1=null});}
 let dp=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(standalone)$('bInstall').style.display='none';
