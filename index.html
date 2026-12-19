@@ -192,7 +192,7 @@ const CAMS=[
 ];
 const $=i=>document.getElementById(i);
 const app=$('app'),vf=$('vf'),ctx=vf.getContext('2d',{willReadFrequently:true});
-const st={zoom:1,cam:0,flash:false,stamp:true,ratio:'3:4',date:new Date(),src:null,d:'A'};
+const st={zoom:1,px:0,py:0,cam:0,flash:false,stamp:true,ratio:'3:4',date:new Date(),src:null,d:'A'};
 
 
 function scene(){
@@ -288,12 +288,14 @@ function osd(W,H){
   if(st.stamp){tx(`${M[D.getMonth()]} ${pad(D.getDate())} ${D.getFullYear()}`,L,B,'left',4.4);{const n=new Date(),hh=n.getHours();tx(`${hh<12?'AM':'PM'} ${hh%12||12}:${pad(n.getMinutes())}`,L,B-u*5.6,'left',4.4)}}
   ctx.shadowBlur=0;
 }
-function cover(src,x,y,w,h){const s=Math.max(w/src.width,h/src.height)*dz(),sw=w/s,sh=h/s;ctx.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,x,y,w,h)}
+let LC={kx:0,ky:0};
+function crop(src,w,h){const s0=Math.max(w/src.width,h/src.height),s=s0*dz(),sw=w/s,sh=h/s,mx=(src.width-sw)/2,my=(src.height-sh)/2;st.px=Math.max(-1,Math.min(1,st.px));st.py=Math.max(-1,Math.min(1,st.py));LC={sw,sh,mx,my};return[mx+st.px*mx,my+st.py*my,sw,sh]}
+function cover(src,x,y,w,h){const c=crop(src,w,h);ctx.drawImage(src,c[0],c[1],c[2],c[3],x,y,w,h)}
 
 function render(hq){
   const cam=CAMS[st.cam].id,src=liveSrc()||st.src||SCENE,ins=cam==='inst',sc=hq?2:(live?.5:1);
   const sq=st.ratio==='1:1',W=Math.round((ins?460:600)*sc),H=Math.round((ins?(sq?460:617):(sq?600:800))*sc);vf.width=W;vf.height=H;
-  if(cam==='cam'||ins){const k=cam==='cam'?1.8:1;const s=document.createElement('canvas');s.width=W/k;s.height=H/k;const sg=s.getContext('2d');const sc=Math.max(s.width/src.width,s.height/src.height)*dz(),sw=s.width/sc,sh=s.height/sc;sg.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,0,0,s.width,s.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,W,H)}
+  if(cam==='cam'||ins){const k=cam==='cam'?1.8:1;const s=document.createElement('canvas');s.width=W/k;s.height=H/k;const sg=s.getContext('2d');const cr=crop(src,s.width,s.height);sg.drawImage(src,cr[0],cr[1],cr[2],cr[3],0,0,s.width,s.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,W,H)}
   else cover(src,0,0,W,H);
   px(cam,W,H);
   if(ins){const t=document.createElement('canvas');t.width=Math.round(W/7);t.height=Math.round(H/7);const tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(vf,0,0,t.width,t.height);
@@ -374,10 +376,10 @@ strip.addEventListener('touchstart',down,{passive:true});strip.addEventListener(
 strip.addEventListener('mousedown',down);addEventListener('mousemove',move);addEventListener('mouseup',up);
 strip.addEventListener('contextmenu',e=>e.preventDefault());
 $('zb').onclick=()=>{const n=[1,2,3].find(v=>v>st.zoom+.05);setZoom(n||1)};
-{let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);const vw=$('vfw');
- vw.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=st.zoom}},{passive:true});
- vw.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();setZoom(z0*dist(e.touches)/d0)}},{passive:false});
- vw.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});}
+{let d0=0,z0=1,p1=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);const vw=$('vfw');
+ vw.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=st.zoom;p1=null}else if(e.touches.length===1)p1={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+ vw.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();setZoom(z0*dist(e.touches)/d0)}else if(e.touches.length===1&&p1&&dz()>1.001){e.preventDefault();const t=e.touches[0],bw=$('vb').clientWidth||1,k=LC.sw/bw;if(LC.mx>0)st.px-=(t.clientX-p1.x)*k/LC.mx;if(LC.my>0)st.py-=(t.clientY-p1.y)*k/LC.my;p1={x:t.clientX,y:t.clientY};if(!live)render(false)}},{passive:false});
+ vw.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;if(e.touches.length===1)p1={x:e.touches[0].clientX,y:e.touches[0].clientY};if(!e.touches.length)p1=null});}
 let dp=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(standalone)$('bInstall').style.display='none';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
@@ -431,7 +433,7 @@ $('goCam').onclick=async()=>{const b=$('goCam');const ok=await startCam();if(!ok
 $('up2').onchange=e=>loadPhoto(e);
 $('up3').onchange=e=>loadPhoto(e);
 $('bFlip').onclick=async()=>{facing=facing==='user'?'environment':'user';if(live||!st.src)await startCam();render(false)};
-const loadPhoto=e=>{const f=e.target.files[0];if(!f)return;$('start').style.display='none';live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);st.src=c;render()};im.src=URL.createObjectURL(f)};
+const loadPhoto=e=>{const f=e.target.files[0];if(!f)return;st.px=st.py=0;$('start').style.display='none';live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);st.src=c;render()};im.src=URL.createObjectURL(f)};
 dTxt();pick(ORD[0]);
 {let seen=false;try{seen=!!localStorage.getItem('camtool-hint')}catch(e){}if(!seen){setTimeout(()=>{$('hint').classList.add('show');setTimeout(()=>$('hint').classList.remove('show'),3500)},2200);try{localStorage.setItem('camtool-hint','1')}catch(e){}}}
 document.fonts&&document.fonts.ready.then(render);
