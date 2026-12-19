@@ -347,9 +347,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 const vcan=document.createElement('canvas'),vctx=vcan.getContext('2d');
 function liveSrc(){if(!live||video.readyState<2)return null;const w=video.videoWidth,h=video.videoHeight;if(!w)return null;if(vcan.width!==w){vcan.width=w;vcan.height=h}
   vctx.setTransform(facing==='user'?-1:1,0,0,1,facing==='user'?w:0,0);vctx.drawImage(video,0,0,w,h);vctx.setTransform(1,0,0,1,0,0);return vcan}
-let hwZ=null,torchOK=false;const dz=()=>hwZ?1:st.zoom;
+let hwZ=null,torchOK=false;const dz=()=>(hwZ&&live)?1:st.zoom;
 function track(){return stream&&stream.getVideoTracks()[0]}
-function setZoom(z){const mx=hwZ?Math.min(5,hwZ.max/hwZ.min):5;st.zoom=Math.max(1,Math.min(mx,z));const t=track();if(hwZ&&t){t.applyConstraints({advanced:[{zoom:Math.min(hwZ.max,hwZ.min*st.zoom)}]}).catch(()=>{hwZ=null})}$('zb').textContent=(Math.round(st.zoom*10)/10).toString().replace(/\.0$/,'')+'x';if(!live)render(false)}
+function setZoom(z){const mx=(hwZ&&live)?Math.min(5,hwZ.max/hwZ.min):5;st.zoom=Math.max(1,Math.min(mx,z));const t=track();if(hwZ&&live&&t){t.applyConstraints({advanced:[{zoom:Math.min(hwZ.max,hwZ.min*st.zoom)}]}).catch(()=>{hwZ=null})}$('zb').textContent=(Math.round(st.zoom*10)/10).toString().replace(/\.0$/,'')+'x';if(!live)render(false)}
 async function startCam(){try{if(stream)stream.getTracks().forEach(t=>t.stop());
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}},audio:false});
   video.srcObject=stream;await video.play();live=true;st.src=null;
@@ -453,7 +453,7 @@ $('goCam').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrienta
 $('up2').onchange=e=>loadPhoto(e);
 $('up3').onchange=e=>loadPhoto(e);
 $('bFlip').onclick=async()=>{facing=facing==='user'?'environment':'user';if(live||!st.src)await startCam();render(false)};
-const loadPhoto=e=>{const f=e.target.files[0];if(!f)return;st.px=st.py=0;$('backCam').classList.add('on');$('start').style.display='none';live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);st.src=c;render()};im.src=URL.createObjectURL(f)};
+const loadPhoto=e=>{const f=e.target.files[0];if(!f)return;st.px=st.py=0;$('backCam').classList.add('on');$('start').style.display='none';live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}hwZ=null;setZoom(1);const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);st.src=c;render()};im.src=URL.createObjectURL(f)};
 dTxt();pick(ORD[0]);
 {let seen=false;try{seen=!!localStorage.getItem('camtool-hint')}catch(e){}if(!seen){setTimeout(()=>{$('hint').classList.add('show');setTimeout(()=>$('hint').classList.remove('show'),3500)},2200);try{localStorage.setItem('camtool-hint','1')}catch(e){}}}
 document.fonts&&document.fonts.ready.then(render);
