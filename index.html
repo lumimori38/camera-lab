@@ -102,7 +102,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   #start .b2 input{position:absolute;inset:0;opacity:0}
   #start .no{display:none;margin:10px 0 2px;color:#ffb3a8;font-size:12.5px;line-height:1.5}
   #start .no.on{display:block}
-  #start .b3{margin-top:14px;display:flex;align-items:center;gap:6px;color:#b4b4bc;font-size:13.5px;font-weight:600;padding:8px 10px}
+  @media (max-height:620px){#start{padding-top:12px}#start .ttl{font-size:34px}#start .sub{margin-top:6px;font-size:13px}#start .ics{grid-template-columns:repeat(3,70px);gap:8px 10px;margin:16px 0 18px}#start .ics img{width:70px;height:52px}#start .b1{height:46px}#start .b2{height:44px}#start .lumi-ft{padding:12px 18px 16px}}
+  #start .safe{margin:10px 0 0;display:flex;align-items:center;gap:5px;color:#6f6f78;font-size:11.5px;letter-spacing:.1px}
+  #start .safe svg{width:12px;height:12px}
+  #start .b3{margin-top:8px;display:flex;align-items:center;gap:6px;color:#b4b4bc;font-size:13.5px;font-weight:600;padding:8px 10px}
   #start .b3 svg{width:17px;height:17px}
   #start .grow{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
   .lumi-ft{--ft:#7d7d86;padding:22px 18px 26px;text-align:center;font-size:12px;line-height:1.7;color:var(--ft)}
@@ -113,7 +116,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <p class="sub">원하는 카메라로, 원하는 순간을</p>
     <div class="ics" id="sics"></div>
     <button class="b1" id="goCam">카메라 켜기</button>
-    <p class="no" id="camNo">이 브라우저에서는 카메라가 막혀 있어요.<br>사진 불러오기로 써 주세요.</p><label class="b2">사진 불러오기<input type="file" accept="image/*" id="up2"></label><button class="b3" id="bInstall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>홈 화면에 추가</button>
+    <p class="no" id="camNo">이 브라우저에서는 카메라가 막혀 있어요.<br>사진 불러오기로 써 주세요.</p><label class="b2">사진 불러오기<input type="file" accept="image/*" id="up2"></label><p class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>사진은 서버에 저장되지 않습니다.</p><button class="b3" id="bInstall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>홈 화면에 추가</button>
   </div>
   <footer class="lumi-ft">쓸데없이 진심인 B급 콘텐츠<br><a href="https://lumiarcade.app/">©루미 오락실</a> · lumiarcade</footer></div>
   <div class="top">
